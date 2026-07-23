@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --lavender-pale: #e6f7ff;
+        --white: #ffffff;
+        --purple-light: #0c93cc;
+        --purple-medium: #0a7096;
+        --purple-accent: #0b3b58;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        background: transparent;
+        display: flex;
+        justify-content: center; /* horizontal */
+        align-items: center; /* vertical */
+        height: 100vh; /* full screen height */
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      .chat-card {
+        width: 500px;
+        height: 600px;
+        background: var(--white);
+        border: 2px solid var(--purple-accent);
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 50px rgba(11, 59, 88, 0.25);
+        position: relative;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 20px;
+      }
+
+      .back-btn {
+        background: none;
+        border: none;
+        font-size: 25px;
+        color: var(--purple-accent);
+        cursor: pointer;
+      }
+
+      .header h1 {
+        font-size: 22px;
+        color: var(--purple-accent);
+        font-weight: 600;
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--purple-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+      }
+      #messages {
+        padding: 10px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        flex: 1;
+        overflow-y: auto;
+      }
+      .message {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .message.user {
+        justify-content: flex-end;
+      }
+
+      .avatar-small {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--purple-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .bubble {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 14px;
+        line-height: 1.4;
+        white-space: pre-line;
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+      .message.bot .bubble {
+        background: var(--lavender-pale);
+        color: #333;
+      }
+
+      .message.user .bubble {
+        background: var(--purple-accent);
+        color: white;
+      }
+      .typing-dots {
+        display: flex;
+        gap: 4px;
+        padding: 14px 16px;
+      }
+
+      .typing-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--purple-medium);
+        opacity: 0.4;
+        animation: bounce 1.2s infinite;
+      }
+
+      .typing-dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .typing-dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes bounce {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.4;
+        }
+        30% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+      #composer {
+        background: var(--purple-accent);
+        padding: 16px 16px 16px 4px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      #input {
+        flex: 1;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 18px;
+        font-size: 14px;
+        background: var(--purple-medium);
+        color: white;
+        outline: none;
+        transition: background 0.2s ease;
+      }
+
+      #input::placeholder {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      #composer button {
+        background: white;
+        color: var(--purple-accent);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        font-size: 16px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+      }
+      #composer {
+        background: var(--purple-accent);
+        padding: 16px 2px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: 0 0 22px 22px;
+      }
+
+      #mic-btn,
+      #voice-mic-btn {
+        background: var(--white);
+        color: var(--purple-accent);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.15s ease, background 0.2s ease;
+      }
+
+      #mic-btn:hover,
+      #voice-mic-btn:hover {
+        background: var(--lavender-pale);
+        transform: scale(1.08);
+      }
+
+      #mic-btn.recording,
+      #voice-mic-btn.recording {
+        background: var(--purple-light);
+      }
+
+      #mic-btn.recording svg,
+      #voice-mic-btn.recording svg {
+        stroke: var(--white);
+      }
+
+      #voice-mic-btn {
+        width: 56px;
+        height: 56px;
+      }
+      #messages::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      #messages::-webkit-scrollbar-thumb {
+        background: var(--purple-light);
+        border-radius: 10px;
+      }
+
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(-4deg);
+        }
+        75% {
+          transform: rotate(4deg);
+        }
+      }
+
+      @keyframes eyes-look {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-3px);
+        }
+        75% {
+          transform: translateX(3px);
+        }
+      }
+
+      .avatar svg,
+      .avatar-small svg {
+        animation: wiggle 3s ease-in-out infinite;
+        transform-origin: center;
+      }
+
+      .eyes-group {
+        animation: eyes-look 3s ease-in-out infinite;
+      }
+      @keyframes wink {
+        0%,
+        88%,
+        100% {
+          transform: scaleY(1);
+        }
+        92% {
+          transform: scaleY(0.1);
+        }
+      }
+
+      .eye-left,
+      .eye-right {
+        animation: wink 2.25s ease-in-out infinite;
+        transform-origin: center;
+        transform-box: fill-box;
+      }
+      #voice-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--white);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        z-index: 10;
+        padding: 20px;
+      }
+
+      #voice-overlay.active {
+        display: flex;
+      }
+
+      #voice-close-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: var(--purple-accent);
+        cursor: pointer;
+      }
+
+      #voice-avatar-wrap {
+        width: 160px;
+        height: 160px;
+        position: relative;
+      }
+
+      #voice-pulse {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: var(--purple-light);
+        opacity: 0.4;
+      }
+
+      #voice-status {
+        color: var(--purple-accent);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      #voice-mic-btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--purple-accent);
+        color: white;
+        border: none;
+        font-size: 22px;
+        cursor: pointer;
+      }
+      @keyframes voice-pulse-anim {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(2);
+          opacity: 0.4;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.15);
+          opacity: 0.7;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-card">
+      <div class="header">
+        <button class="back-btn">←</button>
+        <h1>Hello, I'm BChalk</h1>
+        <div class="avatar">
+          <svg viewBox="5 -25 200 220" width="100%" height="100%">
+            <defs>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="80%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#F1F4F6" />
+                <stop offset="100%" stop-color="#D7DEE3" />
+              </radialGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#DCE3E8" />
+              </linearGradient>
+              <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#2FB6E8" />
+                <stop offset="55%" stop-color="#0A7096" />
+                <stop offset="100%" stop-color="#063B4D" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(30,20)">
+              <ellipse
+                cx="35"
+                cy="8"
+                rx="11"
+                ry="36"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+                transform="rotate(-12 35 8)"
+              />
+              <ellipse
+                cx="105"
+                cy="8"
+                rx="11"
+                ry="36"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+                transform="rotate(12 105 8)"
+              />
+              <ellipse
+                cx="35"
+                cy="12"
+                rx="4.5"
+                ry="23"
+                fill="#0C93CC"
+                opacity="0.3"
+                transform="rotate(-12 35 12)"
+              />
+              <ellipse
+                cx="105"
+                cy="12"
+                rx="4.5"
+                ry="23"
+                fill="#0C93CC"
+                opacity="0.3"
+                transform="rotate(12 105 12)"
+              />
+              <ellipse
+                cx="32"
+                cy="-8"
+                rx="3"
+                ry="14"
+                fill="#FFFFFF"
+                opacity="0.7"
+                transform="rotate(-12 32 -8)"
+              />
+              <ellipse
+                cx="102"
+                cy="-8"
+                rx="3"
+                ry="14"
+                fill="#FFFFFF"
+                opacity="0.7"
+                transform="rotate(12 102 -8)"
+              />
+              <line
+                x1="58"
+                y1="20"
+                x2="52"
+                y2="4"
+                stroke="#0B3B58"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <line
+                x1="82"
+                y1="20"
+                x2="88"
+                y2="4"
+                stroke="#0B3B58"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <circle cx="52" cy="4" r="4" fill="#0A7096" />
+              <circle cx="88" cy="4" r="4" fill="#0A7096" />
+              <circle cx="50.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8" />
+              <circle cx="86.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8" />
+              <path
+                d="M20 32 h100 a20 20 0 0 1 20 20 v55 a20 20 0 0 1 -20 20 h-58 l-16 16 v-16 h-26 a20 20 0 0 1 -20 -20 v-55 a20 20 0 0 1 20 -20 z"
+                fill="url(#bodyGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <path
+                d="M35 36 q35 -14 90 -2"
+                stroke="#FFFFFF"
+                stroke-width="8"
+                stroke-linecap="round"
+                opacity="0.6"
+                fill="none"
+              />
+              <circle
+                cx="18"
+                cy="77"
+                r="12"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <circle
+                cx="142"
+                cy="77"
+                r="12"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+              <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+
+              <g class="eye-left">
+                <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+                <circle cx="58" cy="82" r="13" fill="#081A24" />
+                <circle cx="63" cy="76" r="4.5" fill="#FFFFFF" />
+                <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+              </g>
+
+              <g class="eye-right">
+                <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+                <circle cx="102" cy="82" r="13" fill="#081A24" />
+                <circle cx="107" cy="76" r="4.5" fill="#FFFFFF" />
+                <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div id="messages">
+        <div class="message bot">
+          <div class="avatar">
+            <svg viewBox="5 -25 200 220" width="100%" height="100%">
+              <defs>
+                <radialGradient id="bodyGrad" cx="35%" cy="25%" r="80%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="55%" stop-color="#F1F4F6" />
+                  <stop offset="100%" stop-color="#D7DEE3" />
+                </radialGradient>
+                <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="100%" stop-color="#DCE3E8" />
+                </linearGradient>
+                <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+                  <stop offset="0%" stop-color="#2FB6E8" />
+                  <stop offset="55%" stop-color="#0A7096" />
+                  <stop offset="100%" stop-color="#063B4D" />
+                </radialGradient>
+              </defs>
+              <g transform="translate(30,20)">
+                <ellipse
+                  cx="35"
+                  cy="8"
+                  rx="11"
+                  ry="36"
+                  fill="url(#earGrad)"
+                  stroke="#C3CDD3"
+                  stroke-width="1.5"
+                  transform="rotate(-12 35 8)"
+                />
+                <ellipse
+                  cx="105"
+                  cy="8"
+                  rx="11"
+                  ry="36"
+                  fill="url(#earGrad)"
+                  stroke="#C3CDD3"
+                  stroke-width="1.5"
+                  transform="rotate(12 105 8)"
+                />
+                <ellipse
+                  cx="35"
+                  cy="12"
+                  rx="4.5"
+                  ry="23"
+                  fill="#0C93CC"
+                  opacity="0.3"
+                  transform="rotate(-12 35 12)"
+                />
+                <ellipse
+                  cx="105"
+                  cy="12"
+                  rx="4.5"
+                  ry="23"
+                  fill="#0C93CC"
+                  opacity="0.3"
+                  transform="rotate(12 105 12)"
+                />
+                <ellipse
+                  cx="32"
+                  cy="-8"
+                  rx="3"
+                  ry="14"
+                  fill="#FFFFFF"
+                  opacity="0.7"
+                  transform="rotate(-12 32 -8)"
+                />
+                <ellipse
+                  cx="102"
+                  cy="-8"
+                  rx="3"
+                  ry="14"
+                  fill="#FFFFFF"
+                  opacity="0.7"
+                  transform="rotate(12 102 -8)"
+                />
+                <line
+                  x1="58"
+                  y1="20"
+                  x2="52"
+                  y2="4"
+                  stroke="#0B3B58"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="82"
+                  y1="20"
+                  x2="88"
+                  y2="4"
+                  stroke="#0B3B58"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <circle cx="52" cy="4" r="4" fill="#0A7096" />
+                <circle cx="88" cy="4" r="4" fill="#0A7096" />
+                <circle
+                  cx="50.5"
+                  cy="2.5"
+                  r="1.3"
+                  fill="#FFFFFF"
+                  opacity="0.8"
+                />
+                <circle
+                  cx="86.5"
+                  cy="2.5"
+                  r="1.3"
+                  fill="#FFFFFF"
+                  opacity="0.8"
+                />
+                <path
+                  d="M20 32 h100 a20 20 0 0 1 20 20 v55 a20 20 0 0 1 -20 20 h-58 l-16 16 v-16 h-26 a20 20 0 0 1 -20 -20 v-55 a20 20 0 0 1 20 -20 z"
+                  fill="url(#bodyGrad)"
+                  stroke="#C3CDD3"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M35 36 q35 -14 90 -2"
+                  stroke="#FFFFFF"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                  fill="none"
+                />
+                <circle
+                  cx="18"
+                  cy="77"
+                  r="12"
+                  fill="url(#earGrad)"
+                  stroke="#C3CDD3"
+                  stroke-width="1.5"
+                />
+                <circle
+                  cx="142"
+                  cy="77"
+                  r="12"
+                  fill="url(#earGrad)"
+                  stroke="#C3CDD3"
+                  stroke-width="1.5"
+                />
+                <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+                <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+
+                <g class="eye-left">
+                  <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+                  <circle cx="58" cy="82" r="13" fill="#081A24" />
+                  <circle cx="63" cy="76" r="4.5" fill="#FFFFFF" />
+                  <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+                </g>
+
+                <g class="eye-right">
+                  <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+                  <circle cx="102" cy="82" r="13" fill="#081A24" />
+                  <circle cx="107" cy="76" r="4.5" fill="#FFFFFF" />
+                  <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="bubble">Welcome ! How can I help you?</div>
+        </div>
+
+        <!-- <div class="message user">
+          <div class="bubble">OK, I got it</div>
+        </div> -->
+      </div>
+      <form id="composer">
+        <button type="button" id="mic-btn" aria-label="Message vocal">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+            ></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <input
+          type="text"
+          id="input"
+          placeholder="Message"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="submit">➤</button>
+      </form>
+
+      <div id="voice-overlay">
+        <button type="button" id="voice-close-btn" aria-label="Fermer">
+          ✕
+        </button>
+        <div id="voice-avatar-wrap">
+          <div id="voice-pulse"></div>
+          <svg viewBox="5 -25 200 220" width="100%" height="100%">
+            <defs>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="80%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#F1F4F6" />
+                <stop offset="100%" stop-color="#D7DEE3" />
+              </radialGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#DCE3E8" />
+              </linearGradient>
+              <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#2FB6E8" />
+                <stop offset="55%" stop-color="#0A7096" />
+                <stop offset="100%" stop-color="#063B4D" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(30,20)">
+              <ellipse
+                cx="35"
+                cy="8"
+                rx="11"
+                ry="36"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+                transform="rotate(-12 35 8)"
+              />
+              <ellipse
+                cx="105"
+                cy="8"
+                rx="11"
+                ry="36"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+                transform="rotate(12 105 8)"
+              />
+              <ellipse
+                cx="35"
+                cy="12"
+                rx="4.5"
+                ry="23"
+                fill="#0C93CC"
+                opacity="0.3"
+                transform="rotate(-12 35 12)"
+              />
+              <ellipse
+                cx="105"
+                cy="12"
+                rx="4.5"
+                ry="23"
+                fill="#0C93CC"
+                opacity="0.3"
+                transform="rotate(12 105 12)"
+              />
+              <ellipse
+                cx="32"
+                cy="-8"
+                rx="3"
+                ry="14"
+                fill="#FFFFFF"
+                opacity="0.7"
+                transform="rotate(-12 32 -8)"
+              />
+              <ellipse
+                cx="102"
+                cy="-8"
+                rx="3"
+                ry="14"
+                fill="#FFFFFF"
+                opacity="0.7"
+                transform="rotate(12 102 -8)"
+              />
+              <line
+                x1="58"
+                y1="20"
+                x2="52"
+                y2="4"
+                stroke="#0B3B58"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <line
+                x1="82"
+                y1="20"
+                x2="88"
+                y2="4"
+                stroke="#0B3B58"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <circle cx="52" cy="4" r="4" fill="#0A7096" />
+              <circle cx="88" cy="4" r="4" fill="#0A7096" />
+              <circle cx="50.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8" />
+              <circle cx="86.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8" />
+              <path
+                d="M20 32 h100 a20 20 0 0 1 20 20 v55 a20 20 0 0 1 -20 20 h-58 l-16 16 v-16 h-26 a20 20 0 0 1 -20 -20 v-55 a20 20 0 0 1 20 -20 z"
+                fill="url(#bodyGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <path
+                d="M35 36 q35 -14 90 -2"
+                stroke="#FFFFFF"
+                stroke-width="8"
+                stroke-linecap="round"
+                opacity="0.6"
+                fill="none"
+              />
+              <circle
+                cx="18"
+                cy="77"
+                r="12"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <circle
+                cx="142"
+                cy="77"
+                r="12"
+                fill="url(#earGrad)"
+                stroke="#C3CDD3"
+                stroke-width="1.5"
+              />
+              <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+              <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+
+              <g class="eye-left">
+                <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+                <circle cx="58" cy="82" r="13" fill="#081A24" />
+                <circle cx="63" cy="76" r="4.5" fill="#FFFFFF" />
+                <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+              </g>
+
+              <g class="eye-right">
+                <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+                <circle cx="102" cy="82" r="13" fill="#081A24" />
+                <circle cx="107" cy="76" r="4.5" fill="#FFFFFF" />
+                <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <p id="voice-status">Appuyez pour parler</p>
+
+        <button type="button" id="voice-mic-btn" aria-label="Parler">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+            ></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+      </div>
+
+      <script>
+        const form = document.getElementById("composer");
+        const input = document.getElementById("input");
+        const messagesDiv = document.getElementById("messages");
+
+        const API_URL = "/chat";
+        let sessionId = null;
+        function speakText(text) {
+          if (!("speechSynthesis" in window)) return;
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "fr-FR";
+          window.speechSynthesis.speak(utterance);
+        }
+        function addMessage(text, sender) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = "message " + sender;
+
+          // hedhi ken t7bou ya9ralek el message be sawtou
+          // if (sender === "bot") {
+          //   speakText(text); //
+          // }
+
+          if (sender === "bot") {
+            const avatar = document.createElement("div");
+            avatar.className = "avatar-small";
+            avatar.innerHTML = `<svg viewBox="5 -25 200 220" width="100%" height="100%">
+            <defs>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="80%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#F1F4F6"/>
+                <stop offset="100%" stop-color="#D7DEE3"/>
+              </radialGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#DCE3E8"/>
+              </linearGradient>
+              <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#2FB6E8"/>
+                <stop offset="55%" stop-color="#0A7096"/>
+                <stop offset="100%" stop-color="#063B4D"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(30,20)">
+              <ellipse cx="35" cy="8" rx="11" ry="36" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5" transform="rotate(-12 35 8)"/>
+              <ellipse cx="105" cy="8" rx="11" ry="36" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5" transform="rotate(12 105 8)"/>
+              <ellipse cx="35" cy="12" rx="4.5" ry="23" fill="#0C93CC" opacity="0.3" transform="rotate(-12 35 12)"/>
+              <ellipse cx="105" cy="12" rx="4.5" ry="23" fill="#0C93CC" opacity="0.3" transform="rotate(12 105 12)"/>
+              <ellipse cx="32" cy="-8" rx="3" ry="14" fill="#FFFFFF" opacity="0.7" transform="rotate(-12 32 -8)"/>
+              <ellipse cx="102" cy="-8" rx="3" ry="14" fill="#FFFFFF" opacity="0.7" transform="rotate(12 102 -8)"/>
+              <line x1="58" y1="20" x2="52" y2="4" stroke="#0B3B58" stroke-width="3" stroke-linecap="round"/>
+              <line x1="82" y1="20" x2="88" y2="4" stroke="#0B3B58" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="52" cy="4" r="4" fill="#0A7096"/>
+              <circle cx="88" cy="4" r="4" fill="#0A7096"/>
+              <circle cx="50.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="86.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8"/>
+              <path d="M20 32 h100 a20 20 0 0 1 20 20 v55 a20 20 0 0 1 -20 20 h-58 l-16 16 v-16 h-26 a20 20 0 0 1 -20 -20 v-55 a20 20 0 0 1 20 -20 z" fill="url(#bodyGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <path d="M35 36 q35 -14 90 -2" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.6" fill="none"/>
+              <circle cx="18" cy="77" r="12" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <circle cx="142" cy="77" r="12" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <circle cx="14" cy="73" r="3" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="138" cy="73" r="3" fill="#FFFFFF" opacity="0.8"/>
+              <g class="eye-left">
+                <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)"/>
+                <circle cx="58" cy="82" r="13" fill="#081A24"/>
+                <circle cx="63" cy="76" r="4.5" fill="#FFFFFF"/>
+                <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5"/>
+              </g>
+              <g class="eye-right">
+                <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)"/>
+                <circle cx="102" cy="82" r="13" fill="#081A24"/>
+                <circle cx="107" cy="76" r="4.5" fill="#FFFFFF"/>
+                <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5"/>
+              </g>
+            </g>
+        </svg>`;
+            messageDiv.appendChild(avatar);
+          }
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.textContent = text;
+
+          messageDiv.appendChild(bubble);
+          messagesDiv.appendChild(messageDiv);
+
+          // Scroll automatique vers le bas
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const text = input.value.trim();
+          if (text === "") return;
+
+          addMessage(text, "user");
+          input.value = "";
+
+          showTyping(); // <-- zdna hedha
+
+          try {
+            const response = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: text, session_id: sessionId }),
+            });
+
+            const data = await response.json();
+
+            if (data.session_id) {
+              sessionId = data.session_id;
+            }
+
+            hideTyping(); // <-- zdna hedha
+            addMessage(data.reply, "bot");
+          } catch (error) {
+            hideTyping(); // <-- zdna hedha
+            addMessage("Erreur de connexion au serveur.", "bot");
+          }
+        });
+        function showTyping() {
+          const typingDiv = document.createElement("div");
+          typingDiv.className = "message bot";
+          typingDiv.id = "typing-indicator";
+
+          const avatar = document.createElement("div");
+          avatar.className = "avatar-small";
+          avatar.innerHTML = `<svg viewBox="5 -25 200 220" width="100%" height="100%">
+            <defs>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="80%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#F1F4F6"/>
+                <stop offset="100%" stop-color="#D7DEE3"/>
+              </radialGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#DCE3E8"/>
+              </linearGradient>
+              <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#2FB6E8"/>
+                <stop offset="55%" stop-color="#0A7096"/>
+                <stop offset="100%" stop-color="#063B4D"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(30,20)">
+              <ellipse cx="35" cy="8" rx="11" ry="36" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5" transform="rotate(-12 35 8)"/>
+              <ellipse cx="105" cy="8" rx="11" ry="36" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5" transform="rotate(12 105 8)"/>
+              <ellipse cx="35" cy="12" rx="4.5" ry="23" fill="#0C93CC" opacity="0.3" transform="rotate(-12 35 12)"/>
+              <ellipse cx="105" cy="12" rx="4.5" ry="23" fill="#0C93CC" opacity="0.3" transform="rotate(12 105 12)"/>
+              <ellipse cx="32" cy="-8" rx="3" ry="14" fill="#FFFFFF" opacity="0.7" transform="rotate(-12 32 -8)"/>
+              <ellipse cx="102" cy="-8" rx="3" ry="14" fill="#FFFFFF" opacity="0.7" transform="rotate(12 102 -8)"/>
+              <line x1="58" y1="20" x2="52" y2="4" stroke="#0B3B58" stroke-width="3" stroke-linecap="round"/>
+              <line x1="82" y1="20" x2="88" y2="4" stroke="#0B3B58" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="52" cy="4" r="4" fill="#0A7096"/>
+              <circle cx="88" cy="4" r="4" fill="#0A7096"/>
+              <circle cx="50.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="86.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.8"/>
+              <path d="M20 32 h100 a20 20 0 0 1 20 20 v55 a20 20 0 0 1 -20 20 h-58 l-16 16 v-16 h-26 a20 20 0 0 1 -20 -20 v-55 a20 20 0 0 1 20 -20 z" fill="url(#bodyGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <path d="M35 36 q35 -14 90 -2" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.6" fill="none"/>
+              <circle cx="18" cy="77" r="12" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <circle cx="142" cy="77" r="12" fill="url(#earGrad)" stroke="#C3CDD3" stroke-width="1.5"/>
+              <circle cx="14" cy="73" r="3" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="138" cy="73" r="3" fill="#FFFFFF" opacity="0.8"/>
+              <g class="eye-left">
+                <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)"/>
+                <circle cx="58" cy="82" r="13" fill="#081A24"/>
+                <circle cx="63" cy="76" r="4.5" fill="#FFFFFF"/>
+                <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5"/>
+              </g>
+              <g class="eye-right">
+                <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)"/>
+                <circle cx="102" cy="82" r="13" fill="#081A24"/>
+                <circle cx="107" cy="76" r="4.5" fill="#FFFFFF"/>
+                <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5"/>
+              </g>
+            </g>
+        </svg>`;
+
+          const dots = document.createElement("div");
+          dots.className = "typing-dots";
+          dots.innerHTML = "<span></span><span></span><span></span>";
+
+          typingDiv.appendChild(avatar);
+          typingDiv.appendChild(dots);
+          messagesDiv.appendChild(typingDiv);
+
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function hideTyping() {
+          const typingDiv = document.getElementById("typing-indicator");
+          if (typingDiv) {
+            typingDiv.remove();
+          }
+        }
+        const voiceOverlay = document.getElementById("voice-overlay");
+        const voiceCloseBtn = document.getElementById("voice-close-btn");
+        const mainMicBtn = document.getElementById("mic-btn");
+
+        mainMicBtn.addEventListener("click", function () {
+          voiceOverlay.classList.add("active");
+        });
+
+        voiceCloseBtn.addEventListener("click", function () {
+          voiceOverlay.classList.remove("active");
+        });
+        const voiceMicBtn = document.getElementById("voice-mic-btn");
+        const voiceStatus = document.getElementById("voice-status");
+        const voicePulse = document.getElementById("voice-pulse");
+
+        // 5adamna el backBtn hna
+        const backBtn = document.querySelector(".back-btn");
+        backBtn.addEventListener("click", function () {
+          window.history.back();
+        });
+
+        let recognition = null;
+        let isRecording = false;
+
+        if (
+          "webkitSpeechRecognition" in window ||
+          "SpeechRecognition" in window
+        ) {
+          const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+          recognition = new SpeechRecognition();
+          recognition.lang = "fr-FR";
+          recognition.continuous = false;
+          recognition.interimResults = false;
+
+          recognition.onstart = function () {
+            isRecording = true;
+            voiceStatus.textContent = "Je vous écoute...";
+            voicePulse.style.animation = "voice-pulse-anim 1s infinite";
+          };
+
+          recognition.onend = function () {
+            isRecording = false;
+            voicePulse.style.animation = "none";
+          };
+
+          recognition.onresult = async function (event) {
+            const transcript = event.results[0][0].transcript;
+            voiceStatus.textContent = "Je réfléchis...";
+
+            // Afficher le message dans le chat normal aussi
+            addMessage(transcript, "user");
+
+            try {
+              const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  message: transcript,
+                  session_id: sessionId,
+                }),
+              });
+              const data = await response.json();
+              if (data.session_id) sessionId = data.session_id;
+
+              addMessage(data.reply, "bot");
+              voiceStatus.textContent = "Je réponds...";
+              speakWithStatus(data.reply);
+            } catch (error) {
+              voiceStatus.textContent = "Erreur de connexion.";
+            }
+          };
+
+          recognition.onerror = function () {
+            isRecording = false;
+            voiceStatus.textContent = "Erreur, réessayez.";
+            voicePulse.style.animation = "none";
+          };
+
+          voiceMicBtn.addEventListener("click", function () {
+            if (isRecording) {
+              recognition.stop();
+            } else {
+              recognition.start();
+            }
+          });
+        } else {
+          voiceStatus.textContent = "Reconnaissance vocale non supportée.";
+          voiceMicBtn.style.display = "none";
+        }
+
+        function speakWithStatus(text) {
+          if (!("speechSynthesis" in window)) {
+            voiceStatus.textContent = "Appuyez pour parler";
+            return;
+          }
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "fr-FR";
+          utterance.onend = function () {
+            voiceStatus.textContent = "Appuyez pour parler";
+          };
+          window.speechSynthesis.speak(utterance);
+        }
+      </script>
+    </div>
+  </body>
+</html>

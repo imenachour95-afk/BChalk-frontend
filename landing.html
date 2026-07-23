@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BChalk AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .eyes-group {
+        animation: eyes-look 3.5s ease-in-out infinite;
+      }
+      @keyframes wink {
+        0%,
+        88%,
+        100% {
+          transform: scaleY(1);
+        }
+        92% {
+          transform: scaleY(0.1);
+        }
+      }
+
+      .eye-left,
+      .eye-right {
+        animation: wink 2s ease-in-out infinite;
+        transform-origin: center;
+        transform-box: fill-box;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="lamp-container"
+      style="display: flex; flex-direction: column; align-items: center"
+    >
+      <div id="lamp" style="cursor: pointer; width: 200px">
+        <svg viewBox="0 0 200 320" width="100%" height="100%" id="lamp-svg">
+          <defs>
+            <radialGradient id="shadeGrad" cx="50%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="70%" stop-color="#F1F4F6" />
+              <stop offset="100%" stop-color="#D7DEE3" />
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="30%" r="60%">
+              <stop offset="0%" stop-color="#FFF6D9" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#FFF6D9" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="poleGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D7DEE3" />
+              <stop offset="50%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#C3CDD3" />
+            </linearGradient>
+          </defs>
+
+          <circle
+            id="glow"
+            cx="100"
+            cy="70"
+            r="90"
+            fill="url(#glowGrad)"
+            opacity="0"
+          />
+
+          <path
+            d="M40 90 Q40 30 100 30 Q160 30 160 90 Z"
+            fill="url(#shadeGrad)"
+            stroke="#C3CDD3"
+            stroke-width="1.5"
+          />
+
+          <rect x="92" y="88" width="16" height="10" fill="#B8C2C8" />
+          <rect
+            x="96"
+            y="98"
+            width="8"
+            height="110"
+            fill="url(#poleGrad)"
+            stroke="#C3CDD3"
+            stroke-width="1"
+          />
+          <ellipse
+            cx="100"
+            cy="212"
+            rx="35"
+            ry="8"
+            fill="url(#poleGrad)"
+            stroke="#C3CDD3"
+            stroke-width="1.5"
+          />
+
+          <!--  EL KHAIT (down) -->
+          <g id="pull-cord">
+            <line
+              x1="145"
+              y1="90"
+              x2="145"
+              y2="160"
+              stroke="#0B3B58"
+              stroke-width="2"
+            />
+            <circle cx="145" cy="165" r="6" fill="#0A7096" />
+          </g>
+          <!-- Ajout yeux cartoon -->
+          <linearGradient id="earGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="100%" stop-color="#DCE3E8" />
+          </linearGradient>
+          <radialGradient id="eyeGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#2FB6E8" />
+            <stop offset="55%" stop-color="#0A7096" />
+            <stop offset="100%" stop-color="#063B4D" />
+          </radialGradient>
+          <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+          <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+
+          <g class="eye-left">
+            <circle cx="58" cy="82" r="20" fill="url(#eyeGrad)" />
+            <circle cx="58" cy="82" r="13" fill="#081A24" />
+            <circle cx="63" cy="76" r="4.5" fill="#FFFFFF" />
+            <circle cx="53" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+          </g>
+
+          <g class="eye-right">
+            <circle cx="102" cy="82" r="20" fill="url(#eyeGrad)" />
+            <circle cx="102" cy="82" r="13" fill="#081A24" />
+            <circle cx="107" cy="76" r="4.5" fill="#FFFFFF" />
+            <circle cx="97" cy="88" r="2" fill="#FFFFFF" opacity="0.5" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      const lamp = document.getElementById("lamp");
+      const pullCord = document.getElementById("pull-cord");
+      const glow = document.getElementById("glow");
+
+      lamp.addEventListener("click", function () {
+        gsap
+          .timeline()
+          .to(pullCord, {
+            y: 20,
+            duration: 0.15,
+            ease: "power1.out",
+            transformOrigin: "top center",
+          })
+          .to(pullCord, {
+            y: 0,
+            rotation: 6,
+            duration: 0.3,
+            ease: "elastic.out(1, 0.4)",
+            transformOrigin: "top center",
+          })
+          .to(
+            pullCord,
+            {
+              rotation: 0,
+              duration: 0.3,
+              ease: "elastic.out(1, 0.3)",
+            },
+            "-=0.15"
+          );
+
+        gsap.to(glow, {
+          opacity: 1,
+          duration: 0.3,
+        });
+
+        setTimeout(function () {
+          window.location.href = "chat.html";
+        }, 800);
+      });
+    </script>
+  </body>
+</html>
