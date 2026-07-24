@@ -910,7 +910,10 @@
         const input = document.getElementById("input");
         const messagesDiv = document.getElementById("messages");
 
-        const API_URL = "/chat";
+        const API_URL =
+          window.location.hostname === "127.0.0.1"
+            ? "http://127.0.0.1:5000/chat"
+            : "https://bchalk-ai-dyi4.onrender.com/chat";
         let sessionId = null;
         function speakText(text) {
           if (!("speechSynthesis" in window)) return;
