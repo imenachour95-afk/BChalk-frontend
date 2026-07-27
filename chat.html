@@ -349,7 +349,17 @@
         background: var(--purple-light);
         opacity: 0.4;
       }
-
+      #lang-toggle-btn {
+        background: var(--white);
+        color: var(--purple-accent);
+        border: 2px solid var(--purple-accent);
+        padding: 6px 20px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 4px;
+      }
       #voice-status {
         color: var(--purple-accent);
         font-size: 14px;
@@ -881,7 +891,7 @@
             </g>
           </svg>
         </div>
-
+        <button type="button" id="lang-toggle-btn">FR</button>
         <p id="voice-status">Appuyez pour parler</p>
 
         <button type="button" id="voice-mic-btn" aria-label="Parler">
@@ -918,7 +928,7 @@
         function speakText(text) {
           if (!("speechSynthesis" in window)) return;
           const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "fr-FR";
+          utterance.lang = currentLang;
           window.speechSynthesis.speak(utterance);
         }
         function addMessage(text, sender) {
@@ -1126,6 +1136,20 @@
 
         let recognition = null;
         let isRecording = false;
+        let currentLang = "fr-FR";
+
+        const langToggleBtn = document.getElementById("lang-toggle-btn");
+        langToggleBtn.addEventListener("click", function () {
+        if (currentLang === "fr-FR") {
+          currentLang = "en-US";
+          langToggleBtn.textContent = "EN";
+        } else {
+          currentLang = "fr-FR";
+          langToggleBtn.textContent = "FR";
+        }
+        if (recognition) recognition.lang = currentLang;
+        });
+        
 
         if (
           "webkitSpeechRecognition" in window ||
@@ -1134,7 +1158,7 @@
           const SpeechRecognition =
             window.SpeechRecognition || window.webkitSpeechRecognition;
           recognition = new SpeechRecognition();
-          recognition.lang = "fr-FR";
+          recognition.lang = currentLang;
           recognition.continuous = false;
           recognition.interimResults = false;
 
