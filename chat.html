@@ -916,6 +916,11 @@
       </div>
 
       <script>
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.onvoiceschanged = function () {
+            window.speechSynthesis.getVoices();
+          };
+        }
         const form = document.getElementById("composer");
         const input = document.getElementById("input");
         const messagesDiv = document.getElementById("messages");
@@ -1140,16 +1145,15 @@
 
         const langToggleBtn = document.getElementById("lang-toggle-btn");
         langToggleBtn.addEventListener("click", function () {
-        if (currentLang === "fr-FR") {
-          currentLang = "en-US";
-          langToggleBtn.textContent = "EN";
-        } else {
-          currentLang = "fr-FR";
-          langToggleBtn.textContent = "FR";
-        }
-        if (recognition) recognition.lang = currentLang;
+          if (currentLang === "fr-FR") {
+            currentLang = "en-US";
+            langToggleBtn.textContent = "EN";
+          } else {
+            currentLang = "fr-FR";
+            langToggleBtn.textContent = "FR";
+          }
+          if (recognition) recognition.lang = currentLang;
         });
-        
 
         if (
           "webkitSpeechRecognition" in window ||
@@ -1218,13 +1222,43 @@
           voiceMicBtn.style.display = "none";
         }
 
+        function getBestVoice(lang) {
+          const voices = window.speechSynthesis.getVoices();
+          const langPrefix = lang.split("-")[0]; // "fr" wella "en"
+
+          // Dowar 3la voices "natural/premium" (Google, Microsoft Neural, Apple...)
+          const preferred = voices.find(
+            (v) =>
+              v.lang.startsWith(langPrefix) &&
+              (v.name.includes("Google") ||
+                v.name.includes("Natural") ||
+                v.name.includes("Neural") ||
+                v.name.includes("Premium"))
+          );
+          if (preferred) return preferred;
+
+          // Fallback: ay voice bel lougha el s7i7a
+          const anyMatch = voices.find((v) => v.lang.startsWith(langPrefix));
+          return anyMatch || null;
+        }
+
         function speakWithStatus(text) {
           if (!("speechSynthesis" in window)) {
             voiceStatus.textContent = "Appuyez pour parler";
             return;
           }
+
+          window.speechSynthesis.cancel(); // ya9taa ay sawt ye5dem 9bal
+
           const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "fr-FR";
+          utterance.lang = currentLang;
+
+          const bestVoice = getBestVoice(currentLang);
+          if (bestVoice) utterance.voice = bestVoice;
+
+          utterance.rate = 1.0; // sur3a
+          utterance.pitch = 1.05; // tonalité (chwaya a3la mel default, ya3ti "life")
+
           utterance.onend = function () {
             voiceStatus.textContent = "Appuyez pour parler";
           };
